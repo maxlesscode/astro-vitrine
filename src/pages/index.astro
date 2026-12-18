@@ -1,5 +1,7 @@
 ---
 import "../styles/atelier.css";
+import ContactEstimate from "../components/vitrine/ContactEstimate.astro";
+import OfferGuide from "../components/vitrine/OfferGuide.astro";
 import ProjectPreview from "../components/vitrine/ProjectPreview.astro";
 import { ArrowRight, ArrowUpRight, Asterisk } from "@lucide/astro";
 ---
@@ -68,42 +70,8 @@ import { ArrowRight, ArrowUpRight, Asterisk } from "@lucide/astro";
         </div>
         <ProjectPreview />
       </section>
-      <section class="shell offers" id="offres" aria-labelledby="titre-offres">
-        <header class="offers-heading">
-          <p class="index">LES OFFRES</p>
-          <h2 id="titre-offres">
-            Deux façons de commencer<span aria-hidden="true">.</span>
-          </h2>
-        </header>
-        <article class="offer">
-          <span class="index">CRÉATION</span>
-          <h3>Partir de zéro.</h3>
-          <p>
-            Un site pour expliquer ce que vous faites, montrer votre travail et
-            donner envie de vous écrire.
-          </p>
-        </article>
-        <article class="offer" id="refonte">
-          <span class="index">REFONTE</span>
-          <h3>Repartir sur de bonnes bases.</h3>
-          <p>
-            Repenser un site devenu difficile à lire, lent ou mal adapté au
-            téléphone.
-          </p>
-        </article>
-      </section>
-      <section class="shell contact" id="contact">
-        <div class="contact-inner">
-          <div>
-            <p class="index">CONTACT</p>
-            <h2>On parle de votre projet&nbsp;?</h2>
-          </div>
-          <p>
-            Emplacement du formulaire. Aucun message n’est envoyé dans cette
-            maquette.
-          </p>
-        </div>
-      </section>
+      <OfferGuide />
+      <ContactEstimate />
     </main>
     <footer class="shell footer">
       <span>MaxLessCode · Maxime Petitpas</span>

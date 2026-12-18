@@ -1,0 +1,461 @@
+---
+import { ArrowDown, ArrowUpRight, Check } from "@lucide/astro";
+import { euros, extras, formats } from "../../config/offer-pricing";
+---
+
+<section class="shell offer-guide" id="offres" aria-labelledby="titre-offres">
+  <header class="offer-intro">
+    <div>
+      <p class="index">LES OFFRES</p>
+      <h2 id="titre-offres">
+        Quel site vous faut-il<span> ?</span>
+      </h2>
+    </div>
+    <p>
+      Une seule page suffit parfois. Si votre activité mérite plus de place, on
+      organise le site en plusieurs pages. Dans les deux cas, vos visiteurs
+      doivent comprendre ce que vous faites et savoir comment vous joindre.
+    </p>
+  </header>
+
+  <div class="offer-formats">
+    {formats.map((format) => (
+      <article class="offer-format">
+        <p class="index">
+          {format.id === "monopage" ? "UNE PAGE" : "JUSQU’À 5 PAGES"}
+        </p>
+        <h3>{format.title}</h3>
+        <p>
+          <strong>{format.lead}</strong>
+        </p>
+        <p>{format.description}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="offer-included">
+    <h3>Compris dans les deux formats</h3>
+    <ul>
+      {[
+        "Un site à vos couleurs, adapté au mobile",
+        "Un formulaire de contact",
+        "Les bases du référencement (SEO) : titres, descriptions et structure des pages",
+        "La mise en ligne",
+      ].map((text) => (
+        <li>
+          <Check size={17} aria-hidden="true" />
+          {text}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <article class="offer-redesign" id="refonte">
+    <div>
+      <p class="index">REFONTE</p>
+      <h3>Vous avez déjà un site ?</h3>
+      <p>
+        On fait le point sur ce qui fonctionne et sur ce qui gêne vos visiteurs.
+        La refonte se chiffre à part, selon ce qu’il faut conserver ou refaire.
+      </p>
+    </div>
+    <a class="secondary" href="#contact" data-contact-project="refonte">
+      Parler d’une refonte <ArrowUpRight size={17} aria-hidden="true" />
+    </a>
+  </article>
+</section>
+
+<section class="shell estimate" id="budget" aria-labelledby="titre-budget">
+  <header class="offer-intro">
+    <div>
+      <p class="index">SIMULATEUR DE BUDGET</p>
+      <h2 id="titre-budget">
+        Combien prévoir<span> ?</span>
+      </h2>
+    </div>
+    <p id="estimate-note">
+      <strong>Tarifs d’exemple, à valider.</strong> Le total donne un ordre
+      d’idée, pas un devis. Le nom de domaine, l’hébergement et la maintenance
+      ne sont pas inclus dans cette simulation.
+    </p>
+  </header>
+
+  <div class="estimate-layout" data-estimate>
+    <form
+      class="estimate-choices"
+      data-pricing-form
+      aria-describedby="estimate-note"
+    >
+      <fieldset disabled>
+        <legend>Choisissez votre format</legend>
+        {formats.map((format, i) => (
+          <label class="estimate-choice">
+            <input
+              type="radio"
+              name="format"
+              value={format.price}
+              data-label={format.title}
+              checked={i === 0}
+            />
+            <strong>{format.title}</strong>
+            <span class="estimate-price">{euros(format.price)}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset disabled>
+        <legend>Ajoutez les options utiles</legend>
+        {extras.map((option) => (
+          <label class="estimate-choice">
+            <input
+              type="checkbox"
+              name="option"
+              value={option.price}
+              data-label={option.title}
+            />
+            <span>
+              <strong>{option.title}</strong>
+              <small>{option.description}</small>
+            </span>
+            <span class="estimate-price">+&nbsp;{euros(option.price)}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p data-estimate-fallback>
+        Activez JavaScript pour calculer le total. Les montants par option
+        restent visibles.
+      </p>
+    </form>
+    <div class="estimate-stack">
+      <div class="estimate-notes" aria-hidden="true">
+        {extras.map(() => (
+          <span class="estimate-note" data-estimate-note></span>
+        ))}
+      </div>
+      <div class="estimate-recap">
+        <p class="index">TOTAL INDICATIF</p>
+        <output aria-label="Budget estimé" data-total>
+          {euros(formats[0].price)}
+        </output>
+        <ul aria-label="Votre sélection" data-detail>
+          <li>{formats[0].title}</li>
+        </ul>
+        <a class="primary" href="#contact" data-contact-project="creation">
+          Parler de mon projet <ArrowDown size={18} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { euros, estimateLines, totalPrice } from "../../config/offer-pricing";
+
+  const widget = document.querySelector("[data-estimate]");
+  const form = widget?.querySelector("form");
+  const total = widget?.querySelector<HTMLOutputElement>("[data-total]");
+  const detail = widget?.querySelector("[data-detail]");
+  const notes = widget?.querySelectorAll("[data-estimate-note]");
+
+  const fallback = widget?.querySelector<HTMLElement>(
+    "[data-estimate-fallback]",
+  );
+
+  if (form && total && detail && fallback) {
+    const update = () => {
+      const selected = estimateLines(form);
+      total.value = euros(totalPrice(selected));
+      const optionCount = Math.max(0, selected.length - 1);
+      notes?.forEach((note, i) =>
+        note.toggleAttribute("data-added", i < optionCount),
+      );
+      detail.replaceChildren(
+        ...selected.map((line) => {
+          const item = document.createElement("li");
+          item.textContent = line.label;
+          return item;
+        }),
+      );
+    };
+
+    for (const fieldset of form.querySelectorAll("fieldset"))
+      fieldset.disabled = false;
+    form.addEventListener("change", update);
+    window.addEventListener("pageshow", update);
+    update();
+    fallback.hidden = true;
+  }
+</script>
+
+<style>
+  .offer-guide,
+  .estimate {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(2.4rem, 5vw, 4.5rem);
+  }
+  .offer-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.79fr);
+    gap: 1rem 2rem;
+    align-items: end;
+    margin-bottom: clamp(1.45rem, 3.4vw, 2.6rem);
+  }
+  .offer-intro .index,
+  .offer-format .index,
+  .offer-redesign .index {
+    color: var(--blue);
+  }
+  .offer-intro h2 {
+    margin-top: 0.35rem;
+    font:
+      italic 500 clamp(2rem, 4.5vw, 4rem)/1 Georgia,
+      serif;
+    letter-spacing: -0.06em;
+  }
+  .offer-intro h2 span {
+    color: var(--blue);
+  }
+  .offer-intro > p,
+  .offer-format p:last-child,
+  .offer-redesign p:last-child {
+    color: var(--subtle);
+    max-width: 62ch;
+  }
+  .offer-formats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.9rem, 3vw, 2rem);
+    align-items: start;
+  }
+  .offer-format {
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--blue);
+    padding: clamp(1rem, 3vw, 1.8rem);
+    background: #fffdf6;
+  }
+  .offer-format + .offer-format {
+    margin-top: 0.75rem;
+    background: #edf0fc;
+  }
+  .offer-format h3,
+  .offer-redesign h3 {
+    margin: 0.3rem 0 0.55rem;
+    font-size: clamp(1.35rem, 3vw, 2.35rem);
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+  }
+  .offer-format p:last-child {
+    margin-top: 0.42rem;
+  }
+  .offer-included {
+    padding-block: 1.45rem;
+  }
+  .offer-included h3 {
+    font-size: 1rem;
+    margin: 0 0 0.45rem;
+  }
+  .offer-included ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .offer-included li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+  .offer-included svg {
+    color: var(--blue);
+    flex: none;
+    align-self: start;
+    margin-top: 0.22rem;
+  }
+  .offer-redesign {
+    border-top: 1px dashed var(--line);
+    padding-top: 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 0.65rem 1.25rem;
+  }
+  .offer-redesign h3 {
+    font-size: clamp(1.32rem, 2.5vw, 1.9rem);
+  }
+  .estimate-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: clamp(1rem, 4vw, 3rem);
+    align-items: start;
+  }
+  .estimate-choices {
+    min-width: 0;
+  }
+  .estimate-choices fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .estimate-choices fieldset + fieldset {
+    margin-top: 1.15rem;
+  }
+  .estimate-choices legend {
+    font-weight: 750;
+    margin-bottom: 0.4rem;
+    padding: 0;
+  }
+  .estimate-choice {
+    cursor: pointer;
+    min-height: 3.05rem;
+    display: grid;
+    grid-template-columns: 1.2rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.65rem;
+    background: #fffdf6;
+    border: 1px solid var(--line);
+    padding: 0.68rem 0.75rem;
+    margin-bottom: 0.4rem;
+    line-height: 1.35;
+  }
+  .estimate-choice:has(:checked) {
+    border-color: var(--blue);
+    background: #edf0fc;
+  }
+  .estimate-choice input {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0.13rem 0 0;
+    accent-color: var(--blue);
+  }
+  .estimate-choice small {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--subtle);
+    font-size: 0.82rem;
+  }
+  .estimate-price {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .estimate-stack {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    padding-top: 1.65rem;
+  }
+  .estimate-notes {
+    position: absolute;
+    inset: 1.65rem 0 0;
+    pointer-events: none;
+  }
+  .estimate-note {
+    --edge: 0.7rem;
+    --lift: -0.78rem;
+    --tilt: 7deg;
+    --paper: #ffeda6;
+    --paper-edge: #ac892f;
+    position: absolute;
+    top: 0;
+    inset-inline-end: var(--edge);
+    width: 4.65rem;
+    height: 3.5rem;
+    border: 1px solid var(--paper-edge);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent 0.62rem,
+        #41321530 0.62rem 2.2rem,
+        transparent 2.2rem
+      ),
+      linear-gradient(
+        90deg,
+        transparent 0.62rem,
+        #41321528 0.62rem 1.65rem,
+        transparent 1.65rem
+      );
+    background-position:
+      0 0.33rem,
+      0 0.61rem;
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+    box-shadow: 0 2px 3px #191c242b;
+    opacity: 0;
+    transform: translateY(0.65rem) rotate(0deg);
+    transition:
+      transform 230ms cubic-bezier(0.2, 0.7, 0.35, 1),
+      opacity 150ms ease;
+  }
+  .estimate-note:nth-child(2) {
+    --edge: 3.2rem;
+    --lift: -1.12rem;
+    --tilt: -7deg;
+    --paper: #f9dbe5;
+    --paper-edge: #ac687d;
+  }
+  .estimate-note:nth-child(3) {
+    --edge: 6rem;
+    --lift: -0.95rem;
+    --tilt: 4deg;
+    --paper: #dce5ff;
+    --paper-edge: #778bc6;
+  }
+  .estimate-note[data-added] {
+    opacity: 1;
+    transform: translateY(var(--lift)) rotate(var(--tilt));
+  }
+  .estimate-recap {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--blue);
+    background: #edf0fc;
+  }
+  .estimate-recap .index {
+    color: var(--blue);
+  }
+  .estimate-recap output {
+    display: block;
+    font-weight: 800;
+    font-size: clamp(2.05rem, 5.2vw, 3.65rem);
+    letter-spacing: -0.065em;
+    line-height: 1.08;
+    margin: 0.38rem 0 0.7rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .estimate-recap ul {
+    padding-left: 1.15rem;
+    margin: 0 0 1.2rem;
+    color: var(--subtle);
+  }
+  @media (max-width: 49rem) {
+    .offer-intro,
+    .estimate-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 34rem) {
+    .offer-formats,
+    .offer-included ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .offer-format + .offer-format {
+      margin-top: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .estimate-note {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .estimate-notes {
+      display: none;
+    }
+  }
+</style>

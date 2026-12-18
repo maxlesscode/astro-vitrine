@@ -1,0 +1,507 @@
+---
+import { ArrowRight, ArrowUpRight, Check, Copy } from "@lucide/astro";
+import { euros, formats } from "../../config/offer-pricing";
+---
+
+<section class="shell quote" id="contact" aria-labelledby="titre-contact">
+  <header class="quote-heading">
+    <p class="index">CONTACT</p>
+    <h2 id="titre-contact">
+      On parle de votre projet<span> ?</span>
+    </h2>
+    <p>
+      Dites-moi ce que vous voulez faire. Pour une création de site, le prédevis
+      reprend la formule et les options que vous avez choisies plus haut.
+    </p>
+  </header>
+
+  <div class="quote-board" data-contact-estimate>
+    <form class="quote-form" aria-describedby="quote-notice">
+      <fieldset disabled>
+        <legend>Votre projet</legend>
+        <label class="quote-field">
+          Type de projet
+          <select name="project">
+            <option value="creation">Création d’un site</option>
+            <option value="refonte">Refonte d’un site existant</option>
+          </select>
+        </label>
+        <div class="quote-identity">
+          <label class="quote-field">
+            Votre nom
+            <input name="name" autocomplete="name" required maxlength="100" />
+          </label>
+          <label class="quote-field">
+            Votre e-mail
+            <input
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              maxlength="160"
+            />
+          </label>
+        </div>
+        <label class="quote-field">
+          Quelques mots sur votre projet <small>(facultatif)</small>
+          <textarea
+            name="message"
+            rows="4"
+            maxlength="1200"
+            placeholder="Votre activité, ce que le site doit vous aider à faire…"
+          ></textarea>
+        </label>
+        <p id="quote-notice">
+          Maquette : les tarifs sont fictifs. Vos informations restent dans
+          cette page ; aucun message n’est envoyé.
+        </p>
+        <button class="primary quote-submit" type="submit">
+          Générer mon prédevis <ArrowRight size={18} aria-hidden="true" />
+        </button>
+      </fieldset>
+      <p data-quote-fallback>Activez JavaScript pour générer le prédevis.</p>
+    </form>
+
+    <div class="quote-result">
+      <aside
+        class="quote-summary"
+        data-quote-summary
+        aria-labelledby="quote-summary-title"
+      >
+        <p class="index">REPRIS DU SIMULATEUR</p>
+        <h3 id="quote-summary-title">Votre sélection</h3>
+        <dl class="quote-lines" data-quote-live-lines>
+          <div>
+            <dt>{formats[0].title}</dt>
+            <dd>{euros(formats[0].price)}</dd>
+          </div>
+        </dl>
+        <p class="quote-total">
+          <span>Total indicatif</span>
+          <strong data-quote-live-total>{euros(formats[0].price)}</strong>
+        </p>
+        <a href="#budget" class="quote-back" data-quote-back>
+          Modifier les options <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      </aside>
+
+      <article
+        class="quote-paper"
+        data-quote-paper
+        hidden
+        aria-labelledby="quote-ready"
+      >
+        <header class="quote-paper-heading">
+          <p class="index">
+            <Check size={15} aria-hidden="true" /> PRÉDEVIS · MAXLESSCODE
+          </p>
+          <h3 id="quote-ready" tabindex="-1">
+            Votre prédevis est prêt.
+          </h3>
+          <p data-quote-ready-name></p>
+        </header>
+        <dl class="quote-lines" data-quote-paper-lines></dl>
+        <p class="quote-total">
+          <span>Total indicatif</span>
+          <strong data-quote-paper-total></strong>
+        </p>
+        <p class="quote-limit" data-quote-limit></p>
+        <button class="quote-copy" type="button" data-quote-copy>
+          <Copy size={16} aria-hidden="true" /> Copier le prédevis
+        </button>
+        <label
+          class="quote-field quote-copy-fallback"
+          data-quote-copy-fallback
+          hidden
+        >
+          Prédevis à copier
+          <textarea readonly rows="6"></textarea>
+        </label>
+        <p class="quote-feedback" role="status" data-quote-feedback></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    euros,
+    estimateLines,
+    totalPrice,
+    type EstimateLine,
+  } from "../../config/offer-pricing";
+
+  const board = document.querySelector<HTMLElement>("[data-contact-estimate]");
+  const pricing = document.querySelector<HTMLFormElement>(
+    "form[data-pricing-form]",
+  );
+  const form = board?.querySelector<HTMLFormElement>("form");
+  const fieldset = form?.querySelector("fieldset");
+  const project = form?.querySelector<HTMLSelectElement>('[name="project"]');
+  const nameInput = form?.querySelector<HTMLInputElement>('[name="name"]');
+  const fallback = form?.querySelector<HTMLElement>("[data-quote-fallback]");
+  const summary = board?.querySelector<HTMLElement>("[data-quote-summary]");
+  const liveLines = summary?.querySelector("[data-quote-live-lines]");
+  const liveTotal = summary?.querySelector("[data-quote-live-total]");
+  const edit = summary?.querySelector<HTMLAnchorElement>("[data-quote-back]");
+  const paper = board?.querySelector<HTMLElement>("[data-quote-paper]");
+  const title = paper?.querySelector<HTMLElement>("#quote-ready");
+  const readyName = paper?.querySelector("[data-quote-ready-name]");
+  const lines = paper?.querySelector("[data-quote-paper-lines]");
+  const total = paper?.querySelector("[data-quote-paper-total]");
+  const limit = paper?.querySelector("[data-quote-limit]");
+  const copy = paper?.querySelector<HTMLButtonElement>("[data-quote-copy]");
+  const feedback = paper?.querySelector("[data-quote-feedback]");
+  const copyFallback = paper?.querySelector<HTMLElement>(
+    "[data-quote-copy-fallback]",
+  );
+  const copyText = copyFallback?.querySelector("textarea");
+
+  function drawLines(target: Element, selection: EstimateLine[]) {
+    target.replaceChildren(
+      ...selection.map((item) => {
+        const row = document.createElement("div");
+        const label = document.createElement("dt");
+        const value = document.createElement("dd");
+        label.textContent = item.label;
+        value.textContent =
+          item.price === null ? "Sur devis" : euros(item.price);
+        row.append(label, value);
+        return row;
+      }),
+    );
+  }
+
+  if (
+    pricing &&
+    form &&
+    fieldset &&
+    project &&
+    nameInput &&
+    fallback &&
+    summary &&
+    liveLines &&
+    liveTotal &&
+    edit &&
+    paper &&
+    title &&
+    readyName &&
+    lines &&
+    total &&
+    limit &&
+    copy &&
+    feedback &&
+    copyFallback &&
+    copyText
+  ) {
+    let memo = "";
+    const selection = () =>
+      project.value === "refonte"
+        ? [{ label: "Refonte du site existant", price: null }]
+        : estimateLines(pricing);
+    const amount = (items: EstimateLine[]) =>
+      project.value === "refonte" ? "Sur devis" : euros(totalPrice(items));
+    const refresh = () => {
+      const selected = selection();
+      drawLines(liveLines, selected);
+      liveTotal.textContent = amount(selected);
+      edit.hidden = project.value === "refonte";
+      paper.hidden = true;
+      paper.removeAttribute("data-placed");
+      summary.hidden = false;
+      memo = "";
+      feedback.textContent = "";
+      copyText.value = "";
+      copyFallback.hidden = true;
+    };
+    form.addEventListener("input", () => {
+      nameInput.setCustomValidity("");
+      if (!paper.hidden) refresh();
+    });
+    project.addEventListener("change", refresh);
+    pricing.addEventListener("change", refresh);
+    window.addEventListener("pageshow", refresh);
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      "[data-contact-project]",
+    )) {
+      link.addEventListener("click", () => {
+        project.value =
+          link.dataset.contactProject === "refonte" ? "refonte" : "creation";
+        refresh();
+      });
+    }
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.setCustomValidity("Indiquez votre nom.");
+        nameInput.reportValidity();
+        return;
+      }
+      const fields = new FormData(form);
+      const email = String(fields.get("email") ?? "").trim();
+      const notes = String(fields.get("message") ?? "").trim();
+      const selected = selection();
+      const price = amount(selected);
+      const notice =
+        project.value === "refonte"
+          ? "La refonte sera chiffrée après échange. Cette demande n’a pas été envoyée."
+          : "Montants fictifs, hors domaine, hébergement et maintenance. Ce prédevis n’engage à rien et n’a pas été envoyé.";
+      drawLines(lines, selected);
+      total.textContent = price;
+      readyName.textContent = name;
+      limit.textContent = notice;
+      memo = [
+        "Prédevis MaxLessCode",
+        `${name} · ${email}`,
+        "",
+        ...selected.map(
+          (item) =>
+            `${item.label} : ${item.price === null ? "sur devis" : euros(item.price)}`,
+        ),
+        `Total indicatif : ${price}`,
+        ...(notes ? ["", "Projet :", notes] : []),
+        "",
+        notice,
+      ].join("\n");
+      copyFallback.hidden = true;
+      feedback.textContent = "";
+      summary.hidden = true;
+      paper.hidden = false;
+      paper.removeAttribute("data-placed");
+      requestAnimationFrame(() => {
+        if (!paper.hidden) paper.setAttribute("data-placed", "");
+      });
+      title.focus();
+    });
+    copy.addEventListener("click", async () => {
+      if (!memo) return;
+      const snapshot = memo;
+      try {
+        await navigator.clipboard.writeText(snapshot);
+        if (memo === snapshot) feedback.textContent = "Prédevis copié.";
+      } catch {
+        if (memo !== snapshot) return;
+        copyText.value = snapshot;
+        copyFallback.hidden = false;
+        copyText.focus();
+        copyText.select();
+        feedback.textContent =
+          "Le texte est sélectionné. Copiez-le avec Ctrl+C ou le menu de votre appareil.";
+      }
+    });
+    fieldset.disabled = false;
+    fallback.hidden = true;
+    refresh();
+  }
+</script>
+
+<style>
+  .quote {
+    margin-block: 0.6rem 3.2rem;
+    padding: clamp(1.05rem, 3.7vw, 3rem);
+    background-color: #ebe5d7;
+    border-top: 1px solid var(--line);
+  }
+  .quote-heading {
+    margin-bottom: clamp(1.2rem, 3vw, 2rem);
+  }
+  .quote-heading .index,
+  .quote-summary .index,
+  .quote-paper-heading .index {
+    color: var(--blue);
+  }
+  .quote-heading h2 {
+    margin: 0.3rem 0 0.64rem;
+    font:
+      italic 500 clamp(2rem, 4.5vw, 4rem)/1 Georgia,
+      serif;
+    letter-spacing: -0.06em;
+  }
+  .quote-heading h2 span {
+    color: var(--blue);
+  }
+  .quote-heading > p:last-child {
+    color: var(--subtle);
+    max-width: 62ch;
+  }
+  .quote-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr);
+    gap: clamp(1rem, 4vw, 3.45rem);
+    align-items: start;
+  }
+  .quote-form fieldset {
+    padding: 0;
+    border: 0;
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .quote-form legend {
+    font-size: 1.15rem;
+    font-weight: 760;
+    margin-bottom: 0.55rem;
+    padding: 0;
+  }
+  .quote-identity {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.65rem;
+  }
+  .quote-field {
+    display: block;
+    font-weight: 650;
+    margin-bottom: 0.72rem;
+    font-size: 0.93rem;
+  }
+  .quote-field[hidden],
+  .quote-back[hidden] {
+    display: none;
+  }
+  .quote-field small {
+    color: var(--subtle);
+    font-size: 0.79rem;
+    font-weight: 500;
+  }
+  .quote-field :is(input, select, textarea) {
+    display: block;
+    font: inherit;
+    font-weight: 500;
+    background: #fffdf6;
+    color: var(--ink);
+    border: 1px solid #918c80;
+    padding: 0.55rem 0.58rem;
+    min-height: 2.7rem;
+    margin-top: 0.21rem;
+    inline-size: 100%;
+    border-radius: 0;
+  }
+  .quote-field textarea {
+    resize: vertical;
+  }
+  #quote-notice,
+  .quote-limit,
+  .quote-feedback {
+    color: var(--subtle);
+    font-size: 0.84rem;
+  }
+  .quote-submit {
+    margin-top: 0.7rem;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+  }
+  .quote-summary,
+  .quote-paper {
+    padding: clamp(0.9rem, 3vw, 1.6rem);
+    border: 1px solid var(--blue);
+    background: #edf0fc;
+  }
+  .quote-paper {
+    background: #fffdf6;
+    box-shadow: 4px 4px 0 #cdd6f0;
+  }
+  .quote-paper[data-placed] {
+    animation: set-on-desk 380ms cubic-bezier(0.22, 0.7, 0.34, 1) both;
+  }
+  @keyframes set-on-desk {
+    from {
+      opacity: 0.5;
+      transform: translateY(0.52rem) rotate(-1.6deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotate(0);
+    }
+  }
+  .quote-summary h3,
+  .quote-paper h3 {
+    font-size: clamp(1.35rem, 2.8vw, 2.05rem);
+    letter-spacing: -0.05em;
+    line-height: 1.06;
+    margin: 0.45rem 0;
+  }
+  .quote-paper-heading .index,
+  .quote-back,
+  .quote-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.37rem;
+  }
+  .quote-paper-heading p:last-child {
+    overflow-wrap: anywhere;
+    color: var(--subtle);
+    font-size: 0.9rem;
+  }
+  .quote-lines {
+    margin: 0.7rem 0 0;
+  }
+  .quote-lines > :global(div),
+  .quote-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.46rem;
+    padding-block: 0.46rem;
+    border-bottom: 1px dashed #b6b8c2;
+  }
+  .quote-lines :global(dd) {
+    margin: 0;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .quote-total {
+    margin-top: 0.2rem;
+    font-weight: 700;
+  }
+  .quote-total strong {
+    color: var(--blue);
+    font-size: clamp(1.12rem, 3vw, 1.67rem);
+    line-height: 1.1;
+    flex-shrink: 0;
+  }
+  .quote-back,
+  .quote-copy,
+  .quote-limit {
+    margin-top: 0.65rem;
+  }
+  .quote-back {
+    color: var(--blue);
+    text-decoration: underline;
+    font-size: 0.88rem;
+    font-weight: 650;
+  }
+  .quote-copy {
+    padding: 0.53rem 0.64rem;
+    background: transparent;
+    border: 1px solid var(--blue);
+    color: var(--blue);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 740;
+    text-align: left;
+  }
+  .quote-copy-fallback,
+  .quote-feedback:not(:empty) {
+    margin-top: 0.62rem;
+  }
+  @media (max-width: 49rem) {
+    .quote-board {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 34rem) {
+    .quote-identity {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .quote-lines {
+      font-size: 0.88rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quote-paper[data-placed] {
+      animation: none;
+    }
+  }
+</style>
