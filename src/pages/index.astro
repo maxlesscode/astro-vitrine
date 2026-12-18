@@ -1,123 +1,107 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Container from "../components/layout/Container.astro";
-import Foundations from "../components/sections/Foundations.astro";
-import Replay from "../components/animations/Replay.astro";
-import Card from "../components/ui/Card.astro";
-import Button from "../components/ui/Button.astro";
-import Badge from "../components/ui/Badge.astro";
-import Separator from "../components/ui/Separator.astro";
-import Dialog from "../components/ui/Dialog.astro";
-import Accordion from "../components/ui/Accordion.astro";
-import Input from "../components/ui/Input.astro";
-import Select from "../components/ui/Select.astro";
-import Textarea from "../components/ui/Textarea.astro";
-import Checkbox from "../components/ui/Checkbox.astro";
-import { ArrowRight } from "@lucide/astro";
+import "../styles/atelier.css";
+import ProjectPreview from "../components/vitrine/ProjectPreview.astro";
+import { ArrowRight, ArrowUpRight, Asterisk } from "@lucide/astro";
 ---
 
-<BaseLayout title="Catalogue">
-  <Container>
-    <div class="intro">
-      <code>ASTRO / UI</code>
-      <h1>Catalogue</h1>
-      <p>Styles et composants à tester en mode clair ou sombre.</p>
-    </div>
-    <Foundations />
-    <section id="composants">
-      <h2>
-        <span>02</span> Composants
-      </h2>
-      <div class="grid gap-4 md:grid-cols-2">
-        <Card>
-          <h3>Boutons et badges</h3>
-          <div class="row">
-            {(["primary", "outline", "quiet"] as const).map((variant, i) => (
-              <Button data-variant={variant} variant={variant}>
-                {["Principal", "Contour", "Discret"][i]}
-                {!i && <ArrowRight />}
-              </Button>
-            ))}
-          </div>
-          <div class="row mt-4">
-            <Button disabled>Inactif</Button>
-            <Badge>
-              <output id="variant">primary</output>
-            </Badge>
-          </div>
-        </Card>
-        <Card>
-          <h3>Interactions</h3>
-          <Dialog
-            trigger="Ouvrir la boîte de dialogue"
-            title="Boîte de dialogue"
-          >
-            Utilisez Échap ou le bouton pour revenir au catalogue.
-          </Dialog>
-          <Accordion
-            items={[
-              {
-                title: "Comment changer les couleurs ?",
-                text: "Modifiez les variables dans src/styles/global.css.",
-              },
-              {
-                title: "Où régler le titre du site ?",
-                text: "Dans src/config/site.ts.",
-              },
-            ]}
-          />
-        </Card>
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MaxLessCode · Création et refonte de sites web</title>
+    <meta
+      name="description"
+      content="Maxime Petitpas conçoit des sites vitrines pour indépendants et petites entreprises."
+    />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#f6f2e7" />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">
+      Aller au contenu
+    </a>
+    <header class="header">
+      <div class="shell header-inner">
+        <a class="brand" href="#">
+          <span aria-hidden="true">
+            M<span>.</span>
+          </span>
+          MaxLessCode
+        </a>
+        <nav aria-label="Navigation principale">
+          <a href="#projets">Projets</a>
+          <a href="#offres">Offres</a>
+        </nav>
+        <a class="header-contact" href="#contact">
+          Contact <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
       </div>
-    </section>
-    <section id="formulaire">
-      <h2>
-        <span>03</span> Formulaire et mouvement
-      </h2>
-      <div class="grid gap-4 md:grid-cols-2">
-        <Card>
-          <h3>Champs sans envoi</h3>
-          <fieldset class="grid gap-4">
-            <legend class="sr-only">Exemples de champs</legend>
-            <label for="email">
-              E-mail
-              <Input type="email" id="email" placeholder="nom@example.org" />
-            </label>
-            <label>
-              Format
-              <Select>
-                <option>SVG</option>
-                <option>PNG</option>
-              </Select>
-            </label>
-            <label>
-              Note
-              <Textarea rows="2" />
-            </label>
-            <label class="row">
-              <Checkbox /> Option de démonstration
-            </label>
-          </fieldset>
-        </Card>
-        <Card>
-          <h3>Animations</h3>
-          <p class="mb-4">Motion · rebond à la demande</p>
-          <Replay />
-          <Separator />
-          <p>CSS · apparition du titre et transitions des boutons</p>
-          <p class="mt-4">
-            Les animations sont désactivées si la réduction des mouvements est
-            activée.
+    </header>
+    <main id="contenu">
+      <section class="shell hero" aria-labelledby="titre">
+        <div class="hero-copy">
+          <p class="kicker">
+            <Asterisk size={18} aria-hidden="true" /> MAXIME PETITPAS ·
+            DÉVELOPPEUR WEB
           </p>
-        </Card>
-      </div>
-    </section>
-  </Container>
-</BaseLayout>
-<script>
-  document.querySelectorAll<HTMLButtonElement>("[data-variant]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        document.querySelector("output")!.value = b.dataset.variant!;
-      }),
-  );
-</script>
+          <h1 id="titre">
+            Un site clair,
+            <br />
+            rapide et
+            <br />
+            <em>à votre image.</em>
+          </h1>
+          <p class="lede">
+            Je crée des sites vitrines pour les indépendants et les petites
+            entreprises qui veulent présenter leur activité et recevoir des
+            demandes.
+          </p>
+          <div class="actions">
+            <a class="primary" href="#contact">
+              Parler de mon projet <ArrowUpRight size={20} aria-hidden="true" />
+            </a>
+            <a class="secondary" href="#refonte">
+              J’ai déjà un site <ArrowRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        <ProjectPreview />
+      </section>
+      <section class="shell offers" id="offres" aria-label="Offres">
+        <article class="offer">
+          <span class="index">CRÉATION</span>
+          <h2>Partir de zéro.</h2>
+          <p>
+            Un site pour expliquer ce que vous faites, montrer votre travail et
+            donner envie de vous écrire.
+          </p>
+        </article>
+        <article class="offer" id="refonte">
+          <span class="index">REFONTE</span>
+          <h2>Repartir sur de bonnes bases.</h2>
+          <p>
+            Repenser un site devenu difficile à lire, lent ou mal adapté au
+            téléphone.
+          </p>
+        </article>
+      </section>
+      <section class="shell contact" id="contact">
+        <div class="contact-inner">
+          <div>
+            <p class="index">CONTACT</p>
+            <h2>On parle de votre projet&nbsp;?</h2>
+          </div>
+          <p>
+            Emplacement du formulaire. Aucun message n’est envoyé dans cette
+            maquette.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer class="shell footer">
+      <span>MaxLessCode · Maxime Petitpas</span>
+      <span>Maquette de travail</span>
+    </footer>
+  </body>
+</html>

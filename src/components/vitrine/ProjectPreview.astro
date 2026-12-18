@@ -1,0 +1,104 @@
+---
+import { ArrowUpRight, House, MapPin } from "@lucide/astro";
+---
+
+<figure class="specimen" id="projets">
+  <div class="specimen-surface">
+    <div class="specimen-top">
+      <span>
+        <span class="live-dot"></span> DÉMONSTRATION
+      </span>
+      <span>ASTRO-IMMO</span>
+    </div>
+    <fieldset class="switcher">
+      <legend class="visually-hidden">Vue du site de démonstration</legend>
+      <input
+        class="visually-hidden"
+        type="radio"
+        name="etape"
+        id="etape-maquette"
+      />
+      <input
+        class="visually-hidden"
+        type="radio"
+        name="etape"
+        id="etape-rendu"
+        checked
+      />
+      <div class="switch-controls">
+        <label for="etape-maquette">Wireframe</label>
+        <label for="etape-rendu">Site fini</label>
+      </div>
+      <div class="browser" aria-hidden="true">
+        <div class="browser-bar">
+          <span class="dots">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <span>RIVE & QUARTIERS</span>
+          <ArrowUpRight size={13} />
+        </div>
+        <div class="browser-body">
+          <div class="site-mini">
+            <div class="mini-top">
+              <span>
+                <House size={13} /> Rive & Quartiers
+              </span>
+              <span>Agence&nbsp; · &nbsp;Biens</span>
+            </div>
+            <div class="mini-main">
+              <div>
+                <p>
+                  <MapPin size={11} /> RENNES & SA MÉTROPOLE
+                </p>
+                <strong>
+                  Un toit à Rennes.
+                  <br />
+                  <em>À votre mesure.</em>
+                </strong>
+                <span class="mini-cta">
+                  Voir les biens <ArrowUpRight size={10} />
+                </span>
+              </div>
+              <img
+                src="/images/atelier-rennes.webp"
+                width="760"
+                height="508"
+                alt=""
+                fetchpriority="high"
+              />
+            </div>
+          </div>
+          <div class="wire-mini">
+            <div class="wire-top">
+              <i></i>
+              <i></i>
+            </div>
+            <div class="wire-main">
+              <div>
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+              </div>
+              <div class="wire-photo">
+                <span>VISUEL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+    <div class="specimen-bottom">
+      <span>DE LA STRUCTURE AU RENDU</span>
+    </div>
+  </div>
+  <figcaption>
+    <span>
+      <strong>Rive & Quartiers</strong> · Démo d’agence immobilière à Rennes
+    </span>
+    <span>APERÇU INTERACTIF</span>
+  </figcaption>
+</figure>
