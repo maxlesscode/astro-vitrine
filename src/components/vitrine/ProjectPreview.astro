@@ -1,8 +1,32 @@
 ---
 import { ArrowUpRight, House, MapPin } from "@lucide/astro";
+
+const listings = [
+  {
+    type: "appartement",
+    title: "T2 à la Madeleine",
+    price: "159 000 €",
+    x: 51,
+    y: 62,
+  },
+  {
+    type: "maison",
+    title: "Maison à Chantepie",
+    price: "269 000 €",
+    x: 78,
+    y: 77,
+  },
+  {
+    type: "appartement",
+    title: "T2 à Villejean",
+    price: "620 € / mois",
+    x: 23,
+    y: 31,
+  },
+];
 ---
 
-<figure class="specimen" id="projets">
+<figure class="specimen" id="projets" data-demo>
   <div class="specimen-surface">
     <div class="specimen-top">
       <span>
@@ -10,6 +34,9 @@ import { ArrowUpRight, House, MapPin } from "@lucide/astro";
       </span>
       <span>ASTRO-IMMO</span>
     </div>
+    <p class="demo-title">
+      Du plan au site<span aria-hidden="true">.</span>
+    </p>
     <fieldset class="switcher">
       <legend class="visually-hidden">Vue du site de démonstration</legend>
       <input
@@ -29,8 +56,8 @@ import { ArrowUpRight, House, MapPin } from "@lucide/astro";
         <label for="etape-maquette">Wireframe</label>
         <label for="etape-rendu">Site fini</label>
       </div>
-      <div class="browser" aria-hidden="true">
-        <div class="browser-bar">
+      <div class="browser">
+        <div class="browser-bar" aria-hidden="true">
           <span class="dots">
             <i></i>
             <i></i>
@@ -43,24 +70,18 @@ import { ArrowUpRight, House, MapPin } from "@lucide/astro";
           <div class="site-mini">
             <div class="mini-top">
               <span>
-                <House size={13} /> Rive & Quartiers
+                <House size={13} aria-hidden="true" /> Rive & Quartiers
               </span>
-              <span>Agence&nbsp; · &nbsp;Biens</span>
+              <span>
+                <MapPin size={12} aria-hidden="true" /> Rennes & alentours
+              </span>
             </div>
-            <div class="mini-main">
-              <div>
-                <p>
-                  <MapPin size={11} /> RENNES & SA MÉTROPOLE
-                </p>
-                <strong>
-                  Un toit à Rennes.
-                  <br />
-                  <em>À votre mesure.</em>
-                </strong>
-                <span class="mini-cta">
-                  Voir les biens <ArrowUpRight size={10} />
-                </span>
-              </div>
+            <div class="mini-banner">
+              <strong>
+                Un toit à Rennes.
+                <br />
+                <em>À votre mesure.</em>
+              </strong>
               <img
                 src="/images/atelier-rennes.webp"
                 width="760"
@@ -69,8 +90,67 @@ import { ArrowUpRight, House, MapPin } from "@lucide/astro";
                 fetchpriority="high"
               />
             </div>
+            <div class="mini-search">
+              <label for="mini-type">Type de bien</label>
+              <select id="mini-type" disabled>
+                <option value="">Tous les biens</option>
+                <option value="appartement">Appartement</option>
+                <option value="maison">Maison</option>
+              </select>
+            </div>
+            <div class="mini-catalogue">
+              <div>
+                <p class="mini-count" role="status">
+                  3 biens sur la carte
+                </p>
+                <ul class="mini-results" aria-label="Biens fictifs">
+                  {listings.map((b) => (
+                    <li data-bien-type={b.type}>
+                      <strong>{b.title}</strong>
+                      <span>{b.price}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div class="mini-map" aria-hidden="true">
+                <svg
+                  viewBox="0 0 220 140"
+                  preserveAspectRatio="none"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect width="220" height="140" fill="#e1eadb" />
+                  <path
+                    d="M0 25 61 10 74 42 152 51 171 10 220 16M0 52l62-18 20 24 68 10 41-45 29 9M-2 86l50-18 44 14 46 1 43-16 42 12M-4 109l59-23 42 13 61 2 32-13 30 10M57 0l38 64 18 42 3 35M110-5l-11 60 22 17 20 68M148 0l-34 51 26 33 32 56M196-5l-25 74-8 71M27 0l21 73-3 69M0 125l42-4 63 13 53-9 61 5"
+                    stroke="#fffefa"
+                    stroke-width="2.8"
+                  />
+                  <path
+                    d="M-5 80 38 61 67 72l26-12 33 14 28-16 37 2 34-18M55-4l22 18 5 24 11 22"
+                    stroke="#81acaf"
+                    stroke-width="4"
+                  />
+                  <path
+                    d="M-5 117 45 102l39 10 48-5 40-7 32-26 20 2"
+                    stroke="#b3a889"
+                    stroke-width="2"
+                    stroke-dasharray="4 5"
+                  />
+                </svg>
+                <span class="mini-map-name">RENNES</span>
+                {listings.map((b) => (
+                  <span
+                    class="mini-pin"
+                    data-bien-type={b.type}
+                    style={`--x:${b.x}%;--y:${b.y}%`}
+                  >
+                    <MapPin size={15} stroke-width={2.6} />
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
-          <div class="wire-mini">
+          <div class="wire-mini" aria-hidden="true">
             <div class="wire-top">
               <i></i>
               <i></i>
@@ -87,13 +167,25 @@ import { ArrowUpRight, House, MapPin } from "@lucide/astro";
                 <span>VISUEL</span>
               </div>
             </div>
+            <div class="wire-catalogue">
+              <div>
+                <span>FILTRE</span>
+                <i></i>
+                <i></i>
+                <i></i>
+              </div>
+              <div class="wire-photo">
+                <span>CARTE</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </fieldset>
-    <div class="specimen-bottom">
-      <span>DE LA STRUCTURE AU RENDU</span>
-    </div>
+    <p class="demo-benefit">
+      <span>Les résultats suivent le filtre.</span> Vos visiteurs trouvent plus
+      vite ce qu’ils cherchent.
+    </p>
   </div>
   <figcaption>
     <span>
@@ -102,3 +194,40 @@ import { ArrowUpRight, House, MapPin } from "@lucide/astro";
     <span>APERÇU INTERACTIF</span>
   </figcaption>
 </figure>
+
+<script>
+  const demo = document.querySelector<HTMLElement>("[data-demo]");
+  const filter = demo?.querySelector<HTMLSelectElement>("#mini-type");
+  const count = demo?.querySelector<HTMLElement>(".mini-count");
+  const mark = demo?.querySelector<HTMLElement>(".demo-benefit span");
+  if (demo && filter && count) {
+    const items = demo.querySelectorAll<HTMLElement>("[data-bien-type]");
+    const apply = () => {
+      let visible = 0;
+      for (const item of items) {
+        item.hidden =
+          Boolean(filter.value) && filter.value !== item.dataset.bienType;
+        if (!item.hidden && item.matches("li")) visible++;
+      }
+      const message =
+        visible === 1 ? "1 bien sur la carte" : `${visible} biens sur la carte`;
+      if (count.textContent !== message) count.textContent = message;
+    };
+    let animation: Animation | undefined;
+    filter.addEventListener("change", () => {
+      apply();
+      if (mark && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        animation?.cancel();
+        animation = mark.animate(
+          [{ backgroundSize: "0% 3px" }, { backgroundSize: "100% 3px" }],
+          { duration: 360, easing: "ease-out" },
+        );
+      }
+    });
+    filter.disabled = false;
+    apply();
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) apply();
+    });
+  }
+</script>
