@@ -53,9 +53,9 @@ import { ArrowRight, ArrowUpRight, Asterisk } from "@lucide/astro";
             <em>à votre image.</em>
           </h1>
           <p class="lede">
-            Je crée des sites vitrines pour les indépendants et les petites
-            entreprises qui veulent présenter leur activité et recevoir des
-            demandes.
+            Je suis Maxime. Je crée et refonds des sites vitrines pour les
+            indépendants et les petites entreprises. Pour que vos visiteurs
+            comprennent ce que vous faites et sachent comment vous joindre.
           </p>
           <div class="actions">
             <a class="primary" href="#contact">
@@ -68,10 +68,16 @@ import { ArrowRight, ArrowUpRight, Asterisk } from "@lucide/astro";
         </div>
         <ProjectPreview />
       </section>
-      <section class="shell offers" id="offres" aria-label="Offres">
+      <section class="shell offers" id="offres" aria-labelledby="titre-offres">
+        <header class="offers-heading">
+          <p class="index">LES OFFRES</p>
+          <h2 id="titre-offres">
+            Deux façons de commencer<span aria-hidden="true">.</span>
+          </h2>
+        </header>
         <article class="offer">
           <span class="index">CRÉATION</span>
-          <h2>Partir de zéro.</h2>
+          <h3>Partir de zéro.</h3>
           <p>
             Un site pour expliquer ce que vous faites, montrer votre travail et
             donner envie de vous écrire.
@@ -79,7 +85,7 @@ import { ArrowRight, ArrowUpRight, Asterisk } from "@lucide/astro";
         </article>
         <article class="offer" id="refonte">
           <span class="index">REFONTE</span>
-          <h2>Repartir sur de bonnes bases.</h2>
+          <h3>Repartir sur de bonnes bases.</h3>
           <p>
             Repenser un site devenu difficile à lire, lent ou mal adapté au
             téléphone.
